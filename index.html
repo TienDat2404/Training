@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/babel-standalone@6.26.0/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.3.2"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #74ebd5, #acb6e5);
+      min-height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const initialTasks = [
+      { id: 1, title: 'Học Node.js', completed: false },
+      { id: 2, title: 'Làm bài tập', completed: true }
+    ];
+
+    const App = () => {
+      const [tasks, setTasks] = React.useState(initialTasks);
+      const [title, setTitle] = React.useState('');
+      const [editId, setEditId] = React.useState(null);
+
+      const addTask = () => {
+        if (title.trim()) {
+          const newTask = { id: tasks.length + 1, title: title.trim(), completed: false };
+          setTasks([...tasks, newTask]);
+          setTitle('');
+        }
+      };
+
+      const toggleTask = (id) => {
+        setTasks(tasks.map(task => 
+          task.id === id ? { ...task, completed: !task.completed } : task
+        ));
+      };
+
+      const deleteTask = (id) => {
+        setTasks(tasks.filter(task => task.id !== id));
+      };
+
+      const startEdit = (id) => {
+        const task = tasks.find(t => t.id === id);
+        setTitle(task.title);
+        setEditId(id);
+      };
+
+      const saveEdit = () => {
+        if (title.trim()) {
+          setTasks(tasks.map(task => 
+            task.id === editId ? { ...task, title: title.trim() } : task
+          ));
+          setTitle('');
+          setEditId(null);
+        }
+      };
+
+      return (
+        <div className="container mx-auto p-6 max-w-md">
+          <h1 className="text-3xl font-bold text-center text-white mb-6">To-Do List</h1>
+          <div className="bg-white rounded-lg shadow-lg p-4 mb-6">
+            <div className="flex space-x-2">
+              <input
+                className="flex-1 p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Add a new task..."
+              />
+              {editId ? (
+                <button
+                  className="bg-blue-500 text-white p-2 rounded-lg hover:bg-blue-600 transition"
+                  onClick={saveEdit}
+                >
+                  Save
+                </button>
+              ) : (
+                <button
+                  className="bg-green-500 text-white p-2 rounded-lg hover:bg-green-600 transition"
+                  onClick={addTask}
+                >
+                  Add
+                </button>
+              )}
+            </div>
+          </div>
+          <ul className="space-y-4">
+            {tasks.map(task => (
+              <li key={task.id} className="bg-white rounded-lg shadow-md p-4 flex justify-between items-center">
+                <div className="flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={task.completed}
+                    onChange={() => toggleTask(task.id)}
+                    className="mr-3 h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                  />
+                  <span className={task.completed ? 'line-through text-gray-500' : 'text-gray-800'}>
+                    {task.title}
+                  </span>
+                </div>
+                <div>
+                  <button
+                    className="bg-yellow-400 text-white p-2 rounded-lg mr-2 hover:bg-yellow-500 transition"
+                    onClick={() => startEdit(task.id)}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    className="bg-red-500 text-white p-2 rounded-lg hover:bg-red-600 transition"
+                    onClick={() => deleteTask(task.id)}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
